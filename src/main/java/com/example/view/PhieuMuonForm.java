@@ -39,14 +39,13 @@ public class PhieuMuonForm extends JFrame {
         setLocationRelativeTo(null);
 
         initUI();
+        txtNgayMuon.setText(LocalDate.now().toString());
         loadData();
     }
 
     private void initUI() {
         setLayout(new BorderLayout());
 
-
-        // ===== FORM =====
         JPanel top = new JPanel(new GridLayout(2, 2, 5, 5));
 
         top.add(new JLabel("Mã phiếu:"));
@@ -59,7 +58,6 @@ public class PhieuMuonForm extends JFrame {
 
         add(top, BorderLayout.NORTH);
 
-        // ===== TABLE =====
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Mã phiếu", "Ngày mượn"}, 0
         ) {
@@ -71,17 +69,13 @@ public class PhieuMuonForm extends JFrame {
         table = new JTable(tableModel);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
-        // ===== BUTTON =====
         btnAdd = new JButton("Thêm phiếu mượn");
         btnBook = new JButton("Các sách đang mượn");
 
-        // Panel chứa button
         JPanel buttonPanel = new JPanel(new FlowLayout());
-
         buttonPanel.add(btnAdd);
         buttonPanel.add(btnBook);
 
-        // Thêm panel vào SOUTH
         add(buttonPanel, BorderLayout.SOUTH);
 
         btnAdd.addActionListener(e -> addPhieuMuon());
@@ -104,46 +98,63 @@ public class PhieuMuonForm extends JFrame {
 
     private void addPhieuMuon() {
         try {
-            // ===== 1. Validate mã phiếu (phải là số) =====
             String maPhieuStr = txtMaPhieu.getText().trim();
-            if (maPhieuStr.isEmpty()){
+
+            if (maPhieuStr.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Mã phiếu không được để trống!");
                 return;
             }
-            if (!maPhieuStr.matches("\\d+")) {
-                JOptionPane.showMessageDialog(this, "Mã phiếu phải là số!");
+
+            if (!maPhieuStr.matches("^PM\\d{3}$")) {
+                JOptionPane.showMessageDialog(this, "Mã phiếu phải đúng định dạng PM001, PM002...");
                 return;
             }
 
-            // ===== 2. Validate ngày =====
             String ngayMuonStr = txtNgayMuon.getText().trim();
             LocalDate ngayMuon;
 
             try {
-                ngayMuon = LocalDate.parse(ngayMuonStr); // yyyy-MM-dd
+                ngayMuon = LocalDate.parse(ngayMuonStr);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Ngày phải đúng định dạng yyyy-MM-dd (VD: 2025-01-01)");
                 return;
             }
 
-            // ===== 3. Tạo DTO =====
+            // ===== MỞ FORM CHỌN SÁCH =====
+            SelectBookForm selectBookForm = new SelectBookForm(this, bookService);
+            selectBookForm.setVisible(true);
+
+            // Nếu user bấm hủy
+            if (!selectBookForm.isConfirmed()) {
+                return;
+            }
+
+            List<Long> selectedBookIds = selectBookForm.getSelectedBookIds();
+
+            if (selectedBookIds == null || selectedBookIds.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Phiếu mượn phải có ít nhất 1 sách!");
+                return;
+            }
+
             PhieuMuonDTO dto = new PhieuMuonDTO();
             dto.setMaPhieuMuon(maPhieuStr);
             dto.setNgayMuon(ngayMuon);
             dto.setStudentId(studentId);
 
-            // ===== 4. Gọi service =====
-            service.add(dto);
+            service.add(dto, selectedBookIds);
 
-            // ===== 5. Reload table =====
             loadData();
 
-            JOptionPane.showMessageDialog(this, "Thêm thành công");
+            txtMaPhieu.setText("");
+            txtNgayMuon.setText("");
+
+            JOptionPane.showMessageDialog(this, "Thêm phiếu mượn thành công");
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Lỗi hệ thống: " + e.getMessage());
         }
     }
+
     private void openBookForm() {
         int row = table.getSelectedRow();
 
@@ -152,11 +163,12 @@ public class PhieuMuonForm extends JFrame {
             return;
         }
 
-        Long phieuMuonId = (Long) table.getValueAt(row, 0);
+        Long phieuMuonId = Long.parseLong(table.getValueAt(row, 0).toString());
 
         BookForm form = new BookForm(phieuMuonId, bookService);
         form.setVisible(true);
     }
+
     public JButton getBtnAdd() {
         return btnAdd;
     }
@@ -176,6 +188,4 @@ public class PhieuMuonForm extends JFrame {
     public JTable getTable() {
         return table;
     }
-
-
 }

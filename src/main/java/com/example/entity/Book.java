@@ -1,7 +1,6 @@
 package com.example.entity;
 
 import jakarta.persistence.*;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -22,7 +21,7 @@ public class Book {
     private String author;
 
     @ManyToMany(mappedBy = "books")
-    private List<PhieuMuon> phieuMuons = new ArrayList<>();
+    private List<PhieuMuon> phieuMuons;
 
     public Book() {}
 
@@ -49,10 +48,6 @@ public class Book {
         return author;
     }
 
-    public List<PhieuMuon> getPhieuMuons() {
-        return phieuMuons;
-    }
-
     public void setId(Long id) {
         this.id = id;
     }
@@ -67,9 +62,5 @@ public class Book {
 
     public void setAuthor(String author) {
         this.author = author;
-    }
-
-    public void setPhieuMuons(List<PhieuMuon> phieuMuons) {
-        this.phieuMuons = phieuMuons;
     }
 }

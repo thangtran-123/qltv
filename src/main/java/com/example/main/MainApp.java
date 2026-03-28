@@ -1,6 +1,5 @@
 package com.example.main;
 
-import com.example.config.JPAUtil;
 import com.example.controller.StudentController;
 import com.example.dao.BookDAO;
 import com.example.dao.PhieuMuonDAO;
@@ -12,12 +11,17 @@ import com.example.service.BookService;
 import com.example.service.PhieuMuonService;
 import com.example.service.StudentService;
 import com.example.view.MainForm;
+
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 public class MainApp {
 
     public static void main(String[] args) {
-        EntityManager em = JPAUtil.getEntityManager();
+
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("PU");
+        EntityManager em = emf.createEntityManager();
 
         BookDAO bookDAO = new BookDAOImpl(em);
         StudentDAO studentDAO = new StudentDAOImpl(em);
@@ -25,7 +29,7 @@ public class MainApp {
 
         BookService bookService = new BookService(bookDAO);
         StudentService studentService = new StudentService(studentDAO);
-        PhieuMuonService phieuMuonService = new PhieuMuonService(pmDAO, studentDAO);
+        PhieuMuonService phieuMuonService = new PhieuMuonService(pmDAO, studentDAO, bookDAO);
 
         MainForm form = new MainForm(phieuMuonService, bookService);
         new StudentController(form, studentService);

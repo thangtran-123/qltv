@@ -2,7 +2,6 @@ package com.example.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -16,7 +15,7 @@ public class PhieuMuon {
     @Column(name = "ma_phieu_muon", unique = true, nullable = false)
     private String maPhieuMuon;
 
-    @Column(name = "ngay_muon", nullable = false)
+    @Column(name = "ngay_muon")
     private LocalDate ngayMuon;
 
     @ManyToOne
@@ -29,7 +28,7 @@ public class PhieuMuon {
             joinColumns = @JoinColumn(name = "phieu_muon_id"),
             inverseJoinColumns = @JoinColumn(name = "book_id")
     )
-    private List<Book> books = new ArrayList<>();
+    private List<Book> books;
 
     public PhieuMuon() {}
 
@@ -72,5 +71,4 @@ public class PhieuMuon {
     public void setBooks(List<Book> books) {
         this.books = books;
     }
-
 }
